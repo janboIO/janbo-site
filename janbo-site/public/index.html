@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>janboIO</title>
+<meta name="description" content="janboIO – et verksted for programvare bygget med kode og KI.">
+<meta name="theme-color" content="#0E1A26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23E9C987'/%3E%3Cstop offset='.4' stop-color='%23B8703F'/%3E%3Cstop offset='.7' stop-color='%23704FA3'/%3E%3Cstop offset='1' stop-color='%233467B0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230E1A26'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='url(%23g)' stroke-width='7'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/michroma-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: 'Michroma'; src: url('fonts/michroma-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Instrument Sans'; src: url('fonts/instrument-sans-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Instrument Sans'; src: url('fonts/instrument-sans-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+
+  @property --sweep {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 360deg;
+  }
+
+  :root {
+    /* Blånet stål og anløpsfarger */
+    --blued: #0E1A26;
+    --blued-deep: #08111A;
+    --polished: #C9D3DC;
+    --dim: #7F8E9C;
+    --straw: #E9C987;
+    --bronze: #B8703F;
+    --violet: #704FA3;
+    --temper-blue: #3467B0;
+
+    --display: 'Michroma', 'Eurostile', 'Arial Black', sans-serif;
+    --text: 'Instrument Sans', system-ui, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body { margin: 0; height: 100%; }
+
+  body {
+    min-height: 100svh;
+    background:
+      radial-gradient(120% 80% at 78% 40%, #17283A 0%, transparent 60%),
+      linear-gradient(180deg, var(--blued) 0%, var(--blued-deep) 100%);
+    color: var(--polished);
+    font-family: var(--text);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Fine slipespor, som børstet stål */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(201, 211, 220, 0.018) 0px,
+      rgba(201, 211, 220, 0.018) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
+  main {
+    position: relative;
+    width: min(1200px, 100% - 2 * clamp(1.25rem, 5vw, 4rem));
+    margin-inline: auto;
+    padding-block: clamp(3rem, 12vh, 8rem) 3rem;
+    display: grid;
+    align-content: center;
+    gap: clamp(2rem, 5vh, 3.5rem);
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(2.2rem, 14vw, 8.5rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--polished);
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .io {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.06em;
+    margin-left: 0.08em;
+  }
+
+  /* «I»: en blank stålstav */
+  .bar {
+    display: inline-block;
+    width: 0.16em;
+    height: 0.74em;
+    border-radius: 0.02em;
+    background: linear-gradient(180deg, #E4EBF1 0%, #8C9AA7 55%, #C9D3DC 100%);
+  }
+
+  /* «O»: ringen i anløpsfarger */
+  .ring {
+    position: relative;
+    display: inline-block;
+    width: 0.86em;
+    height: 0.86em;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 210deg,
+      var(--straw),
+      var(--bronze) 28%,
+      var(--violet) 55%,
+      var(--temper-blue) 78%,
+      var(--straw)
+    );
+    -webkit-mask:
+      radial-gradient(farthest-side, transparent calc(100% - 0.17em), #000 calc(100% - 0.17em + 1px)),
+      conic-gradient(from 210deg, #000 var(--sweep), transparent 0);
+    -webkit-mask-composite: source-in;
+            mask:
+      radial-gradient(farthest-side, transparent calc(100% - 0.17em), #000 calc(100% - 0.17em + 1px)) intersect,
+      conic-gradient(from 210deg, #000 var(--sweep), transparent 0);
+    animation: temper 1.8s cubic-bezier(.6, .05, .2, 1) 0.25s both;
+    filter: drop-shadow(0 0 0.08em rgba(233, 201, 135, 0.25));
+  }
+
+  @keyframes temper {
+    from { --sweep: 0deg; }
+    to   { --sweep: 360deg; }
+  }
+
+  .lede {
+    margin: 0;
+    max-width: 28ch;
+    text-wrap: balance;
+    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+    color: var(--dim);
+  }
+
+  .steel {
+    justify-self: start;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 1.1rem;
+    padding: 1.1rem 1.5rem 1.1rem 1.1rem;
+    border: 1px solid rgba(201, 211, 220, 0.22);
+    border-radius: 6px;
+    background: linear-gradient(135deg, rgba(201, 211, 220, 0.07), rgba(201, 211, 220, 0.02));
+    color: var(--polished);
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .steel:hover {
+    border-color: rgba(233, 201, 135, 0.6);
+    background-color: rgba(233, 201, 135, 0.05);
+  }
+
+  .steel:focus-visible {
+    outline: 2px solid var(--straw);
+    outline-offset: 4px;
+  }
+
+  .steel svg { width: 2.4rem; height: 2.4rem; }
+
+  .steel strong {
+    display: block;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 1.15rem;
+    letter-spacing: 0.06em;
+  }
+
+  .steel span {
+    display: block;
+    font-size: 0.95rem;
+    color: var(--dim);
+  }
+
+  footer {
+    width: min(1200px, 100% - 2 * clamp(1.25rem, 5vw, 4rem));
+    margin-inline: auto;
+    padding-block: 1.5rem 2rem;
+    font-size: 0.875rem;
+    color: #5D6B78;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ring { animation: none; }
+  }
+
+  @supports not (mask-composite: intersect) {
+    .ring { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <main>
+    <h1 aria-label="janboIO">
+      <span aria-hidden="true">janbo</span>
+      <span class="io" aria-hidden="true"><span class="bar"></span><span class="ring"></span></span>
+    </h1>
+
+    <p class="lede">Et verksted for programvare bygget med kode og KI.</p>
+
+    <a class="steel" href="https://steel.janbo.io">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <defs>
+          <linearGradient id="t" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#E9C987"/>
+            <stop offset=".4" stop-color="#B8703F"/>
+            <stop offset=".7" stop-color="#704FA3"/>
+            <stop offset="1" stop-color="#3467B0"/>
+          </linearGradient>
+        </defs>
+        <rect x="9" y="18" width="22" height="16" rx="3" fill="none" stroke="url(#t)" stroke-width="2.5"/>
+        <path d="M14 18v-4a6 6 0 0 1 12 0v4" fill="none" stroke="url(#t)" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <strong>STEEL</strong>
+        <span>Personlig treningsportal. Krever innlogging.</span>
+      </div>
+    </a>
+  </main>
+
+  <footer>© 2026 janboIO</footer>
+</body>
+</html>
